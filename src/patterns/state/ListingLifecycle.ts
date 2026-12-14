@@ -1,8 +1,32 @@
 // KALIP: State (Davranışsal) | ROL: Context | Çözdüğü problem: İlanın mevcut durumunu tutup tüm işlemleri o duruma devretmek.
 import type { Listing, ListingData } from '../../domain/Listing.js';
 import type { ModerationResult } from '../../domain/types.js';
-import { DraftState } from './states.js';
+import {
+  DraftState,
+  ExpiredState,
+  InModerationState,
+  PublishedState,
+  RejectedState,
+  SoldState,
+} from './states.js';
 import type { ListingState, ListingStatus } from './ListingState.js';
+
+function createState(status: ListingStatus): ListingState {
+  switch (status) {
+    case 'DRAFT':
+      return new DraftState();
+    case 'IN_MODERATION':
+      return new InModerationState();
+    case 'PUBLISHED':
+      return new PublishedState();
+    case 'SOLD':
+      return new SoldState();
+    case 'EXPIRED':
+      return new ExpiredState();
+    case 'REJECTED':
+      return new RejectedState();
+  }
+}
 
 // GoF rolü: Context
 export class ListingLifecycle {
@@ -36,6 +60,11 @@ export class ListingLifecycle {
 
   replaceListing(listing: Listing): void {
     this.currentListing = listing;
+  }
+
+  // Yalnızca Command kalıbındaki komutlar (undo) kullanır; State kurallarını atlar, normal akışta çağrılmaz.
+  revertTo(status: ListingStatus): void {
+    this.setState(createState(status));
   }
 
   submit(): void {
