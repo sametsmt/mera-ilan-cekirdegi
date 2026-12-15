@@ -13,7 +13,11 @@ export class ApplyBoostCommand implements ListingCommand {
   constructor(
     private readonly lifecycle: ListingLifecycle,
     private readonly options: BoostOptions,
+    readonly actor: string = 'system',
   ) {}
+
+  readonly fromState = 'PUBLISHED' as const;
+  readonly toState = 'PUBLISHED' as const;
 
   get listingId(): string {
     return this.lifecycle.listing.data.id;

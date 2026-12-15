@@ -11,7 +11,18 @@ export abstract class StatusTransitionCommand implements ListingCommand {
   protected abstract readonly to: ListingStatus;
   private listingAfter?: Listing;
 
-  constructor(protected readonly lifecycle: ListingLifecycle) {}
+  constructor(
+    protected readonly lifecycle: ListingLifecycle,
+    readonly actor: string = 'system',
+  ) {}
+
+  get fromState(): ListingStatus {
+    return this.from;
+  }
+
+  get toState(): ListingStatus {
+    return this.to;
+  }
 
   get listingId(): string {
     return this.lifecycle.listing.data.id;

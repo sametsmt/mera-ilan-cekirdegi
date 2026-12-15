@@ -11,8 +11,9 @@ export class RejectListingCommand extends StatusTransitionCommand {
   constructor(
     lifecycle: ListingLifecycle,
     private readonly reason?: string,
+    actor?: string,
   ) {
-    super(lifecycle);
+    super(lifecycle, actor);
   }
 
   protected run(): void {
