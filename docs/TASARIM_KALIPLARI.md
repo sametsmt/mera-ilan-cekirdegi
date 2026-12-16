@@ -2,7 +2,7 @@
 
 [← README](../README.md) · [Kurulum](KURULUM.md) · [Test](TEST.md)
 
-Bu doküman, MERA ilan çekirdeğinde kullanılan 7 GoF kalıbını açıklar. Her kalıp için problem, neden o kalıbın seçildiği, roller ve koddaki karşılıkları, sınıf diyagramı, gerçek koddan alıntı ve ilgili test dosyası verilir. Her kaynak dosyanın ilk satırında `// KALIP: ... | ROL: ...` başlığı, her sınıfın üstünde `// GoF rolü: ...` yorumu vardır.
+Bu doküman, MERA ilan çekirdeğinde kullanılan 9 GoF kalıbını açıklar. Her kalıp için problem, neden o kalıbın seçildiği, roller ve koddaki karşılıkları, sınıf diyagramı, gerçek koddan alıntı ve ilgili test dosyası verilir. Her kaynak dosyanın ilk satırında `// KALIP: ... | ROL: ...` başlığı, her sınıfın üstünde `// GoF rolü: ...` yorumu vardır.
 
 | # | Kalıp | Grup |
 |---|---|---|
@@ -13,6 +13,8 @@ Bu doküman, MERA ilan çekirdeğinde kullanılan 7 GoF kalıbını açıklar. H
 | 5 | [Decorator](#5-decorator) | Yapısal |
 | 6 | [Chain of Responsibility](#6-chain-of-responsibility) | Davranışsal |
 | 7 | [State](#7-state) | Davranışsal |
+| 8 | [Command](#8-command) | Davranışsal |
+| 9 | [Singleton](#9-singleton) | Yaratımsal |
 
 ---
 
@@ -58,7 +60,7 @@ classDiagram
     LivestockListingBuilder ..> LivestockListing : "build() üretir"
 ```
 
-Kod (`src/patterns/builder/LivestockListingBuilder.ts`, satır 138-151): kategoriye özgü alan kuralları.
+Kod (`src/patterns/builder/LivestockListingBuilder.ts`, satır 139-152): kategoriye özgü alan kuralları.
 
 ```ts
     const isLivestock = this.category === 'BUYUKBAS' || this.category === 'KUCUKBAS';
@@ -93,8 +95,8 @@ Kod (`src/patterns/builder/LivestockListingBuilder.ts`, satır 138-151): kategor
 |---|---|
 | Creator | `ModerationPipelineFactory` (soyut): `createProvider()` soyut, `createChain()` onu çağırır |
 | ConcreteCreator | `ProductionPipelineFactory`, `TestPipelineFactory` |
-| Product | `AIModelProvider` arayüzü |
-| ConcreteProduct | `CachingRateLimitedProviderProxy` (içinde `ClaudeProviderAdapter`), `FakeAIProvider` |
+| Product | `AIModelProvider` arayüzü (`createProvider()` ürünü) ve `ModerationHandler` zinciri (`createChain()` ürünü) |
+| ConcreteProduct | `CachingRateLimitedProviderProxy` (içinde `ClaudeProviderAdapter`), `FakeAIProvider`; zincirde `TextPatternHandler`, `DuplicateImageHandler`, `TextAIHandler`, `ImageCategoryHandler` |
 
 ```mermaid
 classDiagram
@@ -124,7 +126,7 @@ classDiagram
     TestPipelineFactory ..> FakeAIProvider : "üretir"
 ```
 
-Kod (`src/patterns/factory-method/ModerationPipelineFactory.ts`, satır 14-26):
+Kod (`src/patterns/factory-method/ModerationPipelineFactory.ts`, satır 16-28):
 
 ```ts
   abstract createProvider(): AIModelProvider;
@@ -187,7 +189,7 @@ classDiagram
     ClaudeProviderAdapter --> AnthropicLike : "uyarlar"
 ```
 
-Kod (`src/patterns/adapter/ClaudeProviderAdapter.ts`, satır 114-124): ayrıştırılamayan yanıt asla `REJECTED` olmaz.
+Kod (`src/patterns/adapter/ClaudeProviderAdapter.ts`, satır 115-125): ayrıştırılamayan yanıt asla `REJECTED` olmaz.
 
 ```ts
   if (typeof parsed !== 'object' || parsed === null) return unparsable;
@@ -244,7 +246,7 @@ classDiagram
     CachingRateLimitedProviderProxy --> AIModelProvider : "sarar"
 ```
 
-Kod (`src/patterns/proxy/CachingRateLimitedProviderProxy.ts`, satır 47-60):
+Kod (`src/patterns/proxy/CachingRateLimitedProviderProxy.ts`, satır 48-61):
 
 ```ts
     const now = this.clock();
@@ -311,7 +313,7 @@ classDiagram
     ListingDecorator --> Listing : "sarar"
 ```
 
-Kod (`src/patterns/decorator/BoostedListing.ts`, satır 32-42):
+Kod (`src/patterns/decorator/BoostedListing.ts`, satır 33-43):
 
 ```ts
   private isActive(): boolean {
@@ -379,7 +381,7 @@ classDiagram
     DuplicateImageHandler --> ImageHashStore
 ```
 
-Kod (`src/patterns/chain-of-responsibility/ModerationHandler.ts`, satır 18-31):
+Kod (`src/patterns/chain-of-responsibility/ModerationHandler.ts`, satır 19-32):
 
 ```ts
   setNext(handler: ModerationHandler): ModerationHandler {
@@ -469,7 +471,7 @@ classDiagram
     BaseListingState <|-- RejectedState
 ```
 
-Kod (`src/patterns/state/states.ts`, satır 25-34):
+Kod (`src/patterns/state/states.ts`, satır 26-35):
 
 ```ts
   override applyModeration(context: ListingLifecycle, result: ModerationResult): void {
@@ -485,6 +487,167 @@ Kod (`src/patterns/state/states.ts`, satır 25-34):
 ```
 
 **Test:** `tests/state.test.ts`
+
+---
+
+## 8. Command
+
+**Grup:** Davranışsal · **Klasör:** `src/patterns/command/`
+
+**Problem.** Moderatör bir ilanı yanlışlıkla onaylayabilir. İşlem doğrudan `lifecycle.approveManually()` çağrısıyla yapılırsa kim, neyi, ne zaman yaptığı bilinmez ve işlem geri alınamaz.
+
+**Neden Command?** Her işlem (gönder, onayla, reddet, satıldı işaretle, doping uygula) `execute()` ve `undo()` bilen bir nesne olur. `ListingCommandInvoker` başarılı komutları geçmişte tutar, sırayla geri alır ve her işlemi `AuditLog`'a yazar. İşlemi isteyen kod ile işlemi yapan `ListingLifecycle` birbirinden ayrılır.
+
+| GoF rolü | Koddaki karşılığı |
+|---|---|
+| Command | `ListingCommand` (`src/patterns/command/ListingCommand.ts`) |
+| ConcreteCommand | `SubmitListingCommand`, `ApproveListingCommand`, `RejectListingCommand`, `MarkSoldCommand` (ortak taban `StatusTransitionCommand`), `ApplyBoostCommand` |
+| Invoker | `ListingCommandInvoker` (`src/patterns/command/ListingCommandInvoker.ts`) |
+| Receiver | `ListingLifecycle` (`submit`, `approveManually`, `rejectManually`, `markSold`, `decorate`, `revertTo`) |
+| Client | `ListingService` (`approveManually`, `rejectManually`, `markSold`, `applyBoost`, `undoLast`) |
+
+```mermaid
+classDiagram
+    class ListingCommand {
+        <<interface>>
+        +name string
+        +listingId string
+        +actor string
+        +execute() void
+        +undo() void
+    }
+    class StatusTransitionCommand {
+        <<abstract>>
+        #run() void*
+        #onUndo() void
+    }
+    class SubmitListingCommand
+    class ApproveListingCommand
+    class RejectListingCommand
+    class MarkSoldCommand
+    class ApplyBoostCommand
+    class ListingCommandInvoker {
+        -history ListingCommand[]
+        +execute(command) void
+        +undoLast() void
+        +getHistory() ListingCommand[]
+    }
+    class ListingLifecycle {
+        +revertTo(status) void
+    }
+    ListingCommand <|.. StatusTransitionCommand
+    ListingCommand <|.. ApplyBoostCommand
+    StatusTransitionCommand <|-- SubmitListingCommand
+    StatusTransitionCommand <|-- ApproveListingCommand
+    StatusTransitionCommand <|-- RejectListingCommand
+    StatusTransitionCommand <|-- MarkSoldCommand
+    ListingCommandInvoker o--> ListingCommand : "history"
+    StatusTransitionCommand --> ListingLifecycle : "receiver"
+    ApplyBoostCommand --> ListingLifecycle : "receiver"
+```
+
+Kod (`src/patterns/command/ListingCommandInvoker.ts`, satır 13-31):
+
+```ts
+  execute(command: ListingCommand): void {
+    command.execute();
+    this.history.push(command);
+    this.audit(command, 'EXECUTE');
+  }
+
+  canUndo(): boolean {
+    return this.history.length > 0;
+  }
+
+  undoLast(): void {
+    const command = this.history[this.history.length - 1];
+    if (!command) {
+      throw new CommandUndoError('-', 'geri alınacak komut yok');
+    }
+    command.undo();
+    this.history.pop();
+    this.audit(command, 'UNDO');
+  }
+```
+
+`execute()` komut hata verirse geçmişe ve kayda yazmaz. `undo()` ilan komutun bıraktığı durumda değilse `CommandUndoError` fırlatır ve komutu geçmişte bırakır. Geri alma, State kurallarını atlayan `ListingLifecycle.revertTo()` ile yapılır. Normal akışta bu metot çağrılmaz.
+
+**Benzer kalıplardan ayrım**
+
+- **Strategy:** Strategy, aynı işi yapmanın değiştirilebilir yollarını seçer (algoritma). Command ise bir isteği nesneye çevirir; amaç işlemi saklamak, kaydetmek ve geri almaktır. Command'ın `undo()` ve geçmişi vardır, Strategy'nin yoktur.
+- **State:** State, nesnenin durumuna göre davranışın değişmesini sağlar ve geçiş kurallarını tutar. Command, State'in kurallarını kullanarak bir geçişi yapan işlemi paketler. Burada ikisi birlikte çalışır: komut `ListingLifecycle`'a (State Context) devreder, `undo()` ise `revertTo()` ile önceki duruma döner.
+- **Chain of Responsibility:** Zincir, bir isteği bir handler dizisinde dolaştırır ve ilk uygun handler ya da hepsi işler. Command'da istek tek bir alıcıya gider ve istek bir nesne olarak saklanır. Zincir ilanı denetler, Command moderatörün kararını uygular.
+
+**Test:** `tests/command.test.ts` (16 test), entegrasyon: `tests/integration.test.ts`
+
+---
+
+## 9. Singleton
+
+**Grup:** Yaratımsal · **Klasör:** `src/patterns/singleton/`
+
+**Problem.** Moderatörlerin tüm işlemleri tek bir yerde görünmelidir. Her `ListingCommandInvoker` kendi kaydını tutarsa bir ilanın işlem geçmişi parçalanır ve ilan başına sorgu yapılamaz.
+
+**Neden Singleton?** `ModerationAuditLog` süreç boyunca tek örnektir. Yapıcısı `private` olduğundan dışarıdan `new` ile ikinci bir kayıt açılamaz. Kayıt yalnızca ekleme ve sorgulama sunar, silme ve değiştirme yoktur. Invoker somut sınıfa değil `AuditLog` arayüzüne bağlanır, bu yüzden testte sahte kayıt enjekte edilebilir.
+
+| GoF rolü | Koddaki karşılığı |
+|---|---|
+| Singleton | `ModerationAuditLog` (`src/patterns/singleton/ModerationAuditLog.ts`): `private static instance`, `private constructor`, `getInstance()` |
+| Arayüz | `AuditLog` ve `AuditEntry` (`src/patterns/singleton/AuditLog.ts`) |
+| Client | `ListingCommandInvoker` (varsayılan olarak `getInstance()`), `ListingService.getAuditTrail()` |
+
+```mermaid
+classDiagram
+    class AuditLog {
+        <<interface>>
+        +record(entry) void
+        +getEntries() AuditEntry[]
+        +getEntriesForListing(listingId) AuditEntry[]
+    }
+    class ModerationAuditLog {
+        -instance ModerationAuditLog$
+        -entries AuditEntry[]
+        -ModerationAuditLog(clock)
+        +getInstance() ModerationAuditLog$
+        +resetForTests(clock) void$
+    }
+    class ListingCommandInvoker {
+        -auditLog AuditLog
+    }
+    AuditLog <|.. ModerationAuditLog
+    ListingCommandInvoker --> AuditLog : "yazar"
+    ModerationAuditLog ..> ModerationAuditLog : "tek örnek"
+```
+
+Kod (`src/patterns/singleton/ModerationAuditLog.ts`, satır 6-20):
+
+```ts
+export class ModerationAuditLog implements AuditLog {
+  private static instance: ModerationAuditLog | undefined;
+  private readonly entries: AuditEntry[] = [];
+
+  private constructor(private readonly clock: Clock) {}
+
+  static getInstance(): ModerationAuditLog {
+    ModerationAuditLog.instance ??= new ModerationAuditLog(() => Date.now());
+    return ModerationAuditLog.instance;
+  }
+
+  // Yalnızca testler için: kaydı sıfırlar, isteğe bağlı saat enjekte eder.
+  static resetForTests(clock?: Clock): void {
+    ModerationAuditLog.instance = clock ? new ModerationAuditLog(clock) : undefined;
+  }
+```
+
+`getEntries()` ve `getEntriesForListing()` kayıtların kopyasını döner, dışarıdan değiştirmek kaydı bozmaz. Saat (`Clock`) enjekte edilebildiği için testte zaman damgası sabittir.
+
+**Benzer kalıplardan ayrım**
+
+- **Static sınıf:** Yalnızca statik metotlu sınıf arayüz uygulayamaz, enjekte edilemez ve sahtesi yazılamaz. `ModerationAuditLog` ise `AuditLog` arayüzünü uygular, invoker'a parametre olarak verilebilir (`tests/singleton.test.ts`: "invoker enjekte edilen AuditLog kullanır").
+- **Global değişken:** Global değişken herkese açıktır, kimse onu bozabilir ve tembel oluşturulamaz. Singleton oluşturmayı kontrol eder (`??=` ile ilk çağrıda), erişimi `getInstance()` ile tek noktaya toplar ve içeriği yalnızca ekleme ile sınırlar.
+- **Factory Method:** Factory Method, hangi alt tipin üretileceğine karar verir ve her çağrıda yeni nesne üretebilir. Singleton her çağrıda aynı nesneyi döner. Burada ikisi aynı problemi çözmez: `ModerationPipelineFactory` sağlayıcıyı seçer, `ModerationAuditLog` ise tek örneği garanti eder.
+
+**Test:** `tests/singleton.test.ts` (10 test), entegrasyon: `tests/integration.test.ts`
 
 ---
 

@@ -33,7 +33,7 @@ npm install
 ## Testleri ve tip denetimini çalıştırma
 
 ```bash
-npm test          # 61 test
+npm test          # 90 test
 npm run lint      # tsc --noEmit (strict)
 ```
 
