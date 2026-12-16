@@ -1,4 +1,5 @@
-// KALIP: Adapter (Yapısal) | ROL: Target'ın test gerçeklemesi | Çözdüğü problem: Testlerde ve demoda ağsız, deterministik ve çağrısı sayılabilir sağlayıcı sunmak.
+// KALIP: Adapter (Yapısal) | ROL: Target'ın test gerçeklemesi | Çözdüğü problem: Testlerde ve
+// demoda ağsız, deterministik ve çağrısı sayılabilir sağlayıcı sunmak.
 import type { ImageInput, ModerationResult } from '../../domain/types.js';
 import type { AIModelProvider } from './AIModelProvider.js';
 

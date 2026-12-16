@@ -1,4 +1,5 @@
-// KALIP: State (Davranışsal) | ROL: State | Çözdüğü problem: İlanın yaşam döngüsündeki geçerli/geçersiz geçişleri durum sınıflarına dağıtarak if/else yığınını önlemek.
+// KALIP: State (Davranışsal) | ROL: State | Çözdüğü problem: İlanın yaşam döngüsündeki
+// geçerli/geçersiz geçişleri durum sınıflarına dağıtarak if/else yığınını önlemek.
 import type { Listing, ListingData } from '../../domain/Listing.js';
 import type { ModerationResult } from '../../domain/types.js';
 import type { ListingLifecycle } from './ListingLifecycle.js';

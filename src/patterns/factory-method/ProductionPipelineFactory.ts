@@ -1,4 +1,5 @@
-// KALIP: Factory Method (Yaratımsal) | ROL: ConcreteCreator | Çözdüğü problem: Üretimde Claude'u Adapter ile uyarlayıp Proxy ile önbellek ve hız sınırı arkasına almak.
+// KALIP: Factory Method (Yaratımsal) | ROL: ConcreteCreator | Çözdüğü problem: Üretimde Claude'u
+// Adapter ile uyarlayıp Proxy ile önbellek ve hız sınırı arkasına almak.
 import Anthropic from '@anthropic-ai/sdk';
 import type { Clock } from '../../domain/types.js';
 import type { AIModelProvider } from '../adapter/AIModelProvider.js';
@@ -15,7 +16,8 @@ export interface ProductionPipelineOptions {
   hashStore?: ImageHashStore;
 }
 
-// GoF rolü: ConcreteCreator (ConcreteProduct: CachingRateLimitedProviderProxy(ClaudeProviderAdapter))
+// GoF rolü: ConcreteCreator (ConcreteProduct:
+// CachingRateLimitedProviderProxy(ClaudeProviderAdapter))
 export class ProductionPipelineFactory extends ModerationPipelineFactory {
   constructor(private readonly options: ProductionPipelineOptions = {}) {
     super(options.hashStore);

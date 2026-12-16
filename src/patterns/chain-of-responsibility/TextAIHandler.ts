@@ -1,4 +1,5 @@
-// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler | Çözdüğü problem: Ucuz kontrolleri geçen ilanların metnini yapay zekâya sormak.
+// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler
+// Çözdüğü problem: Ucuz kontrolleri geçen ilanların metnini yapay zekâya sormak.
 import type { ModerationResult } from '../../domain/types.js';
 import type { AIModelProvider } from '../adapter/AIModelProvider.js';
 import { ModerationHandler, type ModerationContext } from './ModerationHandler.js';

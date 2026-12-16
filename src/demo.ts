@@ -1,4 +1,5 @@
-// Demo: `npm run demo`. Varsayılan sahte sağlayıcı; USE_REAL_AI=true ve ANTHROPIC_API_KEY ile gerçek Claude.
+// Demo: `npm run demo`. Varsayılan sahte sağlayıcı; USE_REAL_AI=true ve ANTHROPIC_API_KEY ile
+// gerçek Claude.
 import type { ImageInput } from './domain/types.js';
 import { FakeAIProvider } from './patterns/adapter/FakeAIProvider.js';
 import { BoostedListing } from './patterns/decorator/BoostedListing.js';
@@ -90,6 +91,21 @@ async function main(): Promise<void> {
       .addPhoto(photo('blurry-goat', 'belirsiz-foto-1')),
   );
   show('Senaryo 3: Belirsiz ilan (manuel inceleme)', unsure);
+
+  console.log('\n=== Senaryo 4: Manuel moderasyon, geri alma ve işlem kaydı ===');
+  const reviewed = unsure.lifecycle;
+  service.approveManually(reviewed, 'moderator:ayse');
+  console.log(`Manuel onay : durum ${reviewed.status}`);
+  console.log('Yanlış onay fark edildi, geri alınıyor.');
+  service.undoLast();
+  console.log(`Geri alma   : durum ${reviewed.status}`);
+  service.rejectManually(reviewed, 'Fotoğraf belirsiz, tür doğrulanamadı', 'moderator:ayse');
+  console.log(`Manuel ret  : durum ${reviewed.status} (${reviewed.rejectionReason})`);
+  console.log(`Durum geçişi: ${reviewed.transitions.join(' → ')}`);
+  console.log('İşlem kaydı (audit trail):');
+  for (const e of service.getAuditTrail(reviewed.listing.data.id)) {
+    console.log(`  ${e.at.toISOString()} ${e.actor} ${e.action} ${e.commandName} (${e.fromState} → ${e.toState})`);
+  }
 
   if (fake) console.log(`\nSahte AI toplam çağrı: ${fake.totalCalls} (metin ${fake.textCalls}, görsel ${fake.imageCalls})`);
 }

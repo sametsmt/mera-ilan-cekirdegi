@@ -1,4 +1,5 @@
-// KALIP: Chain of Responsibility (Davranışsal) | ROL: Handler'ın yardımcı bağımlılığı | Çözdüğü problem: Daha önce görülen fotoğraf hash'lerini enjekte edilebilir bir depoda tutmak.
+// KALIP: Chain of Responsibility (Davranışsal) | ROL: Handler'ın yardımcı bağımlılığı
+// Çözdüğü problem: Daha önce görülen fotoğraf hash'lerini enjekte edilebilir bir depoda tutmak.
 
 export interface ImageHashStore {
   has(hash: string): boolean;

@@ -1,4 +1,5 @@
-// KALIP: Decorator (Yapısal) | ROL: ConcreteDecoratorB | Çözdüğü problem: Kurumsal mağaza rozetini ve küçük sıralama avantajını ilana eklemek.
+// KALIP: Decorator (Yapısal) | ROL: ConcreteDecoratorB
+// Çözdüğü problem: Kurumsal mağaza rozetini ve küçük sıralama avantajını ilana eklemek.
 import type { Listing } from '../../domain/Listing.js';
 import { ListingDecorator } from './ListingDecorator.js';
 

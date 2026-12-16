@@ -1,4 +1,5 @@
-// KALIP: Proxy (Yapısal) | ROL: Proxy | Çözdüğü problem: Pahalı AI çağrılarını önbellekleyip dakikadaki çağrı sayısını sınırlayarak maliyeti kontrol etmek.
+// KALIP: Proxy (Yapısal) | ROL: Proxy | Çözdüğü problem: Pahalı AI çağrılarını önbellekleyip
+// dakikadaki çağrı sayısını sınırlayarak maliyeti kontrol etmek.
 import { createHash } from 'node:crypto';
 import type { Clock, ImageInput, ModerationResult } from '../../domain/types.js';
 import type { AIModelProvider } from '../adapter/AIModelProvider.js';

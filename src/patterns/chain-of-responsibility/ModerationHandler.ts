@@ -1,4 +1,5 @@
-// KALIP: Chain of Responsibility (Davranışsal) | ROL: Handler | Çözdüğü problem: Moderasyon kontrollerini ucuzdan pahalıya sıralayıp kesin redde pahalı AI adımlarını atlamak.
+// KALIP: Chain of Responsibility (Davranışsal) | ROL: Handler | Çözdüğü problem: Moderasyon
+// kontrollerini ucuzdan pahalıya sıralayıp kesin redde pahalı AI adımlarını atlamak.
 import type { Listing } from '../../domain/Listing.js';
 import { mergeResults, type ModerationReport } from '../../domain/moderation.js';
 import type { ModerationResult } from '../../domain/types.js';

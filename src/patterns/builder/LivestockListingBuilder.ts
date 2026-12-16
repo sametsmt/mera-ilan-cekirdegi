@@ -1,4 +1,5 @@
-// KALIP: Builder (Yaratımsal) | ROL: ConcreteBuilder | Çözdüğü problem: Zorunlu alan ve kategoriye özgü alan kurallarını build() anında tek yerde doğrulamak.
+// KALIP: Builder (Yaratımsal) | ROL: ConcreteBuilder | Çözdüğü problem: Zorunlu alan ve kategoriye
+// özgü alan kurallarını build() anında tek yerde doğrulamak.
 import { randomUUID } from 'node:crypto';
 import type { Listing, ListingData } from '../../domain/Listing.js';
 import {

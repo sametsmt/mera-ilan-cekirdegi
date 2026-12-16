@@ -1,4 +1,5 @@
-// KALIP: Builder (Yaratımsal) | ROL: Builder | Çözdüğü problem: Kategoriye göre değişen çok sayıda opsiyonel alanlı ilanı adım adım ve doğrulanarak kurmak.
+// KALIP: Builder (Yaratımsal) | ROL: Builder | Çözdüğü problem: Kategoriye göre değişen çok sayıda
+// opsiyonel alanlı ilanı adım adım ve doğrulanarak kurmak.
 import type { Listing } from '../../domain/Listing.js';
 import type { Category, ImageInput, Sex, Species } from '../../domain/types.js';
 

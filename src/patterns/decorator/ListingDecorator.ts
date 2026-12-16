@@ -1,4 +1,5 @@
-// KALIP: Decorator (Yapısal) | ROL: Decorator | Çözdüğü problem: Doping, rozet, etiket gibi ek özellikleri ilan sınıfını değiştirmeden, iç içe ve birikimli eklemek.
+// KALIP: Decorator (Yapısal) | ROL: Decorator | Çözdüğü problem: Doping, rozet, etiket gibi ek
+// özellikleri ilan sınıfını değiştirmeden, iç içe ve birikimli eklemek.
 import type { Listing, ListingData } from '../../domain/Listing.js';
 
 // GoF rolü: Decorator (Component'i sarar, varsayılan olarak her şeyi ona devreder)

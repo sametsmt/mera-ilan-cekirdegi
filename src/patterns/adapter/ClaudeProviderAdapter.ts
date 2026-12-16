@@ -1,4 +1,5 @@
-// KALIP: Adapter (Yapısal) | ROL: Adapter | Çözdüğü problem: Anthropic SDK'nın mesaj/JSON arayüzünü kendi AIModelProvider tiplerimize çevirmek.
+// KALIP: Adapter (Yapısal) | ROL: Adapter | Çözdüğü problem: Anthropic SDK'nın mesaj/JSON arayüzünü
+// kendi AIModelProvider tiplerimize çevirmek.
 import {
   isSpecies,
   type ImageInput,

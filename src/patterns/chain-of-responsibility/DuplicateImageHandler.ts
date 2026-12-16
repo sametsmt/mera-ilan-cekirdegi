@@ -1,4 +1,5 @@
-// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler | Çözdüğü problem: Başka ilandan kopyalanmış fotoğrafı AI'a gitmeden hash ile yakalamak.
+// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler
+// Çözdüğü problem: Başka ilandan kopyalanmış fotoğrafı AI'a gitmeden hash ile yakalamak.
 import { createHash } from 'node:crypto';
 import type { ModerationResult } from '../../domain/types.js';
 import type { ImageHashStore } from './ImageHashStore.js';

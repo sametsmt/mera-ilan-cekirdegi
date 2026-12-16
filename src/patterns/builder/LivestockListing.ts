@@ -1,4 +1,5 @@
-// KALIP: Builder (Yaratımsal) | ROL: Product | Çözdüğü problem: Builder'ın ürettiği, kendi kendini tanımlayan değişmez ilan nesnesi.
+// KALIP: Builder (Yaratımsal) | ROL: Product
+// Çözdüğü problem: Builder'ın ürettiği, kendi kendini tanımlayan değişmez ilan nesnesi.
 import type { Listing, ListingData } from '../../domain/Listing.js';
 
 export const BASE_RANK_SCORE = 100;

@@ -1,4 +1,5 @@
-// KALIP: State (Davranışsal) | ROL: ConcreteState | Çözdüğü problem: Her yaşam döngüsü durumunun yalnızca kendi geçerli geçişlerini bilmesi.
+// KALIP: State (Davranışsal) | ROL: ConcreteState
+// Çözdüğü problem: Her yaşam döngüsü durumunun yalnızca kendi geçerli geçişlerini bilmesi.
 import type { Listing, ListingData } from '../../domain/Listing.js';
 import { LivestockListing } from '../builder/LivestockListing.js';
 import type { ModerationResult } from '../../domain/types.js';

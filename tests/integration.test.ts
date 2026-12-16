@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { BoostedListing } from '../src/patterns/decorator/BoostedListing.js';
 import { StoreBadgeListing } from '../src/patterns/decorator/StoreBadgeListing.js';
 import { TestPipelineFactory } from '../src/patterns/factory-method/TestPipelineFactory.js';
 import { ListingService } from '../src/services/ListingService.js';
+import { ModerationAuditLog } from '../src/patterns/singleton/ModerationAuditLog.js';
 import { photo } from './helpers.js';
 
 function setup() {
@@ -77,5 +78,70 @@ describe('Entegrasyon: ListingService', () => {
     const { service, fake } = setup();
     await expect(service.createAndSubmit((b) => b.setTitle('eksik'))).rejects.toThrow(/Geçersiz ilan/);
     expect(fake.totalCalls).toBe(0);
+  });
+
+  describe('manuel moderasyon (Command + Singleton)', () => {
+    beforeEach(() => {
+      ModerationAuditLog.resetForTests(() => Date.UTC(2026, 11, 16, 9, 0, 0));
+    });
+
+    async function submitUnsure(service: ListingService) {
+      return service.createAndSubmit((b) =>
+        b
+          .setTitle('Keçi sürüsü')
+          .setCategory('KUCUKBAS')
+          .setSpecies('goat')
+          .setPrice(40000)
+          .setProvince('İzmir')
+          .addPhoto(photo('blurry-goat')),
+      );
+    }
+
+    it('onay → geri alma → ret: durumlar ve audit trail sırayla tutulur', async () => {
+      const { service } = setup();
+      const { lifecycle } = await submitUnsure(service);
+      const id = lifecycle.listing.data.id;
+
+      service.approveManually(lifecycle, 'moderator:ayse');
+      expect(lifecycle.status).toBe('PUBLISHED');
+      service.undoLast();
+      expect(lifecycle.status).toBe('IN_MODERATION');
+      service.rejectManually(lifecycle, 'Tür doğrulanamadı', 'moderator:ayse');
+      expect(lifecycle.status).toBe('REJECTED');
+      expect(lifecycle.rejectionReason).toBe('Tür doğrulanamadı');
+
+      const trail = service.getAuditTrail(id);
+      expect(trail.map((e) => `${e.action}:${e.commandName}`)).toEqual([
+        'EXECUTE:ApproveListing',
+        'UNDO:ApproveListing',
+        'EXECUTE:RejectListing',
+      ]);
+      expect(trail.every((e) => e.actor === 'moderator:ayse')).toBe(true);
+    });
+
+    it('audit trail yalnızca ilgili ilanın kayıtlarını döner', async () => {
+      const { service } = setup();
+      const first = await submitUnsure(service);
+      const second = await submitUnsure(service);
+      service.approveManually(first.lifecycle, 'moderator:ayse');
+      service.approveManually(second.lifecycle, 'moderator:can');
+
+      const trail = service.getAuditTrail(first.lifecycle.listing.data.id);
+      expect(trail).toHaveLength(1);
+      expect(trail[0]?.actor).toBe('moderator:ayse');
+    });
+
+    it('satıldı işaretleme ve doping komutları da kayda geçer; geri alma sırayla çalışır', async () => {
+      const { service } = setup();
+      const { lifecycle } = await submitUnsure(service);
+      service.approveManually(lifecycle, 'moderator:ayse');
+      service.applyBoost(lifecycle, { endsAt: new Date(2100, 0, 1) }, 'seller:ali');
+      expect(lifecycle.listing.getBadges()).toEqual(['Doping']);
+      service.undoLast();
+      expect(lifecycle.listing.getBadges()).toEqual([]);
+      service.markSold(lifecycle, 'seller:ali');
+      expect(lifecycle.status).toBe('SOLD');
+      expect(service.getAuditTrail(lifecycle.listing.data.id)).toHaveLength(4);
+    });
   });
 });

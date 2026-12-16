@@ -1,4 +1,5 @@
-// KALIP: Factory Method (Yaratımsal) | ROL: Creator | Çözdüğü problem: Moderasyon zincirinin hangi AI sağlayıcısıyla kurulacağına alt sınıfın karar vermesi.
+// KALIP: Factory Method (Yaratımsal) | ROL: Creator | Çözdüğü problem: Moderasyon zincirinin hangi
+// AI sağlayıcısıyla kurulacağına alt sınıfın karar vermesi.
 import type { AIModelProvider } from '../adapter/AIModelProvider.js';
 import { DuplicateImageHandler } from '../chain-of-responsibility/DuplicateImageHandler.js';
 import { ImageCategoryHandler } from '../chain-of-responsibility/ImageCategoryHandler.js';
@@ -7,7 +8,8 @@ import type { ModerationHandler } from '../chain-of-responsibility/ModerationHan
 import { TextAIHandler } from '../chain-of-responsibility/TextAIHandler.js';
 import { TextPatternHandler } from '../chain-of-responsibility/TextPatternHandler.js';
 
-// GoF rolü: Creator (createProvider() soyut fabrika metodu; createChain() onu kullanan fabrika metodu)
+// GoF rolü: Creator (createProvider() soyut fabrika metodu; createChain() onu kullanan fabrika
+// metodu)
 export abstract class ModerationPipelineFactory {
   constructor(protected readonly hashStore: ImageHashStore = new InMemoryImageHashStore()) {}
 

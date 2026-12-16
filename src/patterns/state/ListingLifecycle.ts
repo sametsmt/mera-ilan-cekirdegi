@@ -1,4 +1,5 @@
-// KALIP: State (Davranışsal) | ROL: Context | Çözdüğü problem: İlanın mevcut durumunu tutup tüm işlemleri o duruma devretmek.
+// KALIP: State (Davranışsal) | ROL: Context
+// Çözdüğü problem: İlanın mevcut durumunu tutup tüm işlemleri o duruma devretmek.
 import type { Listing, ListingData } from '../../domain/Listing.js';
 import type { ModerationResult } from '../../domain/types.js';
 import {
@@ -62,7 +63,8 @@ export class ListingLifecycle {
     this.currentListing = listing;
   }
 
-  // Yalnızca Command kalıbındaki komutlar (undo) kullanır; State kurallarını atlar, normal akışta çağrılmaz.
+  // Yalnızca Command kalıbındaki komutlar (undo) kullanır; State kurallarını atlar, normal akışta
+  // çağrılmaz.
   revertTo(status: ListingStatus): void {
     this.setState(createState(status));
   }

@@ -1,4 +1,5 @@
-// KALIP: Decorator (Yapısal) | ROL: ConcreteDecoratorA | Çözdüğü problem: Ücretli dopingle sıralama puanını bitiş tarihine kadar artırmak.
+// KALIP: Decorator (Yapısal) | ROL: ConcreteDecoratorA
+// Çözdüğü problem: Ücretli dopingle sıralama puanını bitiş tarihine kadar artırmak.
 import type { Listing } from '../../domain/Listing.js';
 import type { Clock } from '../../domain/types.js';
 import { ListingDecorator } from './ListingDecorator.js';

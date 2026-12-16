@@ -1,4 +1,5 @@
-// KALIP: Decorator (Yapısal) | ROL: ConcreteDecoratorC | Çözdüğü problem: Kurban dönemine özel etiketi ve sıralama avantajını ilana eklemek.
+// KALIP: Decorator (Yapısal) | ROL: ConcreteDecoratorC
+// Çözdüğü problem: Kurban dönemine özel etiketi ve sıralama avantajını ilana eklemek.
 import { ListingDecorator } from './ListingDecorator.js';
 
 export const KURBAN_POINTS = 10;

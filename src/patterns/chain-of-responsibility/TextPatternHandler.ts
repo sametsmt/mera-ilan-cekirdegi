@@ -1,4 +1,5 @@
-// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler | Çözdüğü problem: IBAN, kapora ve uygulama dışına yönlendirmeyi AI'a gitmeden regex ile ucuza yakalamak.
+// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler | Çözdüğü problem: IBAN,
+// kapora ve uygulama dışına yönlendirmeyi AI'a gitmeden regex ile ucuza yakalamak.
 import type { ModerationResult } from '../../domain/types.js';
 import { ModerationHandler, type ModerationContext } from './ModerationHandler.js';
 

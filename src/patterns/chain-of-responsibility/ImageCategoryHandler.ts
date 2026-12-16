@@ -1,4 +1,5 @@
-// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler | Çözdüğü problem: Fotoğrafta hayvan olduğunu ve türünün ilanla uyuştuğunu doğrulamak.
+// KALIP: Chain of Responsibility (Davranışsal) | ROL: ConcreteHandler
+// Çözdüğü problem: Fotoğrafta hayvan olduğunu ve türünün ilanla uyuştuğunu doğrulamak.
 import { mergeResults } from '../../domain/moderation.js';
 import type { ModerationResult } from '../../domain/types.js';
 import type { AIModelProvider } from '../adapter/AIModelProvider.js';
